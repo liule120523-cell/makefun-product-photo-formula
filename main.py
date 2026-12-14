@@ -56,6 +56,15 @@ def validate(entry: str) -> str:
     example = entry.split("EXAMPLE:", 1)[1]
     if "[" in example or "]" in example:
         raise ValueError("example must fill every slot")
+    # The fixed tail is not a slot: formula and example must both carry
+    # it verbatim, so the example proves the defaults shoot as written.
+    for fixed in ("no props", "no text", "no hands", "square crop"):
+        if entry.count(fixed) != 2:
+            raise ValueError(f"fixed tail '{fixed}' must appear in both lines")
+    # The example must land the lens and lighting defaults, not drop them.
+    for resolved in ("85mm at f/8", "softbox key left", "rim light behind"):
+        if resolved not in example:
+            raise ValueError(f"example must resolve '{resolved}'")
     return entry
 
 
